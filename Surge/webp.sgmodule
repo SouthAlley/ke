@@ -2,7 +2,7 @@
 #!desc=移除网页广告。
 #!author=RuCu6[https://github.com/RuCu6]
 #!icon=https://rucu6.pages.dev/Icons/app/webpage.png
-#!date=2026-11-18 10:28
+#!date=2026-11-28 23:13
 #!loon_version=3.5.1(978)
 
 [URL Rewrite]
@@ -35,6 +35,8 @@ baidu_home = type=http-response, pattern=(?i)^https:\/\/(?:www|m)\.baidu\.com(\/
 
 baidu_zhidao = type=http-response, pattern=(?i)^https:\/\/zhidao\.baidu\.com\/(?:question|index|\?(?:[^#?&]+&)*fr|\?(?:[^#?&]+&)*word), script-path=https://rucu6.pages.dev/Scripts/webpage/baidu-zhidao.js, requires-body=true
 
+douban_web_ads = type=http-response, pattern=(?i)^https:\/\/m\.douban\.com\/(?:movie|tv)\/subject\/, script-path=https://rucu6.pages.dev/Scripts/webpage/myblockads.js, requires-body=true
+
 guanying_web_ads = type=http-response, pattern=(?i)^https:\/\/www\.(?:hgeme|xn--wcv59z)\.com\/, script-path=https://rucu6.pages.dev/Scripts/webpage/myblockads.js, requires-body=true
 
 yihuagong_hash_ad = type=http-response, pattern=(?i)^https:\/\/(?:yhg007\.com|[a-z]{8}\.111107\d\.xyz)\/hash\/(?:[a-fA-F0-9]{40}|[A-Z2-7]{32})\.html, script-path=https://rucu6.pages.dev/Scripts/webpage/myblockads.js, requires-body=true
@@ -62,5 +64,5 @@ pornhub_web_ads = type=http-response, pattern=(?i)^https:\/\/cn\.pornhub\.com\/(
 wumaobi_web_ads = type=http-response, pattern=(?i)^https:\/\/(?:baihubi\.com|baihuse\.com|paipancon\.com|wumaob\.com|wumaobi\.com|wumaobi\.org)\/, script-path=https://rucu6.pages.dev/Scripts/webpage/myblockads.js, requires-body=true
 
 [MITM]
-hostname = %APPEND% *.google.cn, asserts.avple.tv, kelee.one, rule.kelee.one, e-hentai.org, exhentai.org, *.pornhub.com, boxer.baidu.com, m.baidu.com, www.baidu.com, zhidao.baidu.com, www.hgeme.com, www.xn--wcv59z.com, yhg007.com, *.111107?.xyz, 18hlw.com, 8olbt.imsatcmn.cc, javranking.cc, miniapp2.52ywy.com, *.zimuquan*.top, *.zimuquan*.uk, *.zimuquan*.com, hanime1.me, javdb.com, missav.ai, missav.fans, missav.ws, wumaobi.com, paipancon.com, baihuse.com, wumaob.com, wumaobi.org, baihubi.com
+hostname = %APPEND% *.google.cn, asserts.avple.tv, kelee.one, rule.kelee.one, e-hentai.org, exhentai.org, *.pornhub.com, boxer.baidu.com, m.baidu.com, www.baidu.com, zhidao.baidu.com, m.douban.com, www.hgeme.com, www.xn--wcv59z.com, yhg007.com, *.111107?.xyz, 18hlw.com, 8olbt.imsatcmn.cc, javranking.cc, miniapp2.52ywy.com, *.zimuquan*.top, *.zimuquan*.uk, *.zimuquan*.com, hanime1.me, javdb.com, missav.ai, missav.fans, missav.ws, wumaobi.com, paipancon.com, baihuse.com, wumaob.com, wumaobi.org, baihubi.com
 
