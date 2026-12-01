@@ -2,10 +2,10 @@
 #!desc=没有广告的哔哩哔哩更值得干杯。
 #!author=RuCu6[https://github.com/RuCu6], kokoryh[https://github.com/kokoryh], 可莉🅥[https://gitlab.com/lodepuly/vpn_tool]
 #!icon=https://rucu6.pages.dev/Icons/app/bilibili.png
-#!date=2026-11-18 09:05
+#!date=2026-12-01 05:56
 #!loon_version=3.5.1(978)
-#!arguments=displayUpList:"show",optimizeRequest:"",purifyComment:true,sponsorBlock:"",logLevel:"error"
-#!arguments-desc=displayUpList: 配置「最常访问」\nshow:始终显示 hide:始终隐藏 auto:仅当列表中存在直播状态时显示\n可选值: show, hide, auto\n\noptimizeRequest: 开启「评论区」加载优化\ntrue:开启 false:关闭\n可选值: 留空启用, # 禁用\n\npurifyComment: 过滤「评论区」置顶广告\ntrue:开启 false:关闭\n可选值: true, false\n\nsponsorBlock: 过滤「视频内」插播广告\ntrue:开启 false:关闭\n可选值: 留空启用, # 禁用\n\nlogLevel: 配置「日志等级」\n日志等级\n可选值: error, warn, info, debug, off
+#!arguments=displayUpList:"show",optimizeRequest:"",purifyComment:true,sponsorBlock:"",optimizeCdn:false,cdnHost:"upos-sz-mirrorcos.bilivideo.com",logLevel:"error"
+#!arguments-desc=displayUpList: 配置「最常访问」\nshow:始终显示 hide:始终隐藏 auto:仅当列表中存在直播状态时显示\n可选值: show, hide, auto\n\noptimizeRequest: 开启「评论区」加载优化\ntrue:开启 false:关闭\n可选值: 留空启用, # 禁用\n\npurifyComment: 过滤「评论区」置顶广告\ntrue:开启 false:关闭\n可选值: true, false\n\nsponsorBlock: 过滤「视频内」插播广告\ntrue:开启 false:关闭\n可选值: 留空启用, # 禁用\n\noptimizeCdn: 开启「CDN」优化（BETA）\ntrue:开启 false:关闭\n可选值: false, true\n\ncdnHost: 配置「自定义CDN」\ncos:腾讯云 ali:阿里云\n可选值: upos-sz-mirrorcos.bilivideo.com, upos-sz-mirrorali.bilivideo.com\n\nlogLevel: 配置「日志等级」\n日志等级\n可选值: error, warn, info, debug, off
 
 [Rule]
 DEST-PORT,4480,REJECT-NO-DROP
@@ -36,8 +36,7 @@ http-response ^https:\/\/grpc\.biliapi\.net\/bilibili\.app\.(?:view\.v1\.View\/T
 http-response-jq (?i)^http:\/\/[^?]+\/resolve\?(?:[^#?&]+&)*host=(ap[ip]\.bilibili\.com|grpc\.biliapi\.net|api\.live\.bilibili\.com) '.dns[]? |= (.ips = [] | .ttl = 86400)'
 http-response-jq (?i)^https:\/\/api\.bilibili\.com\/pgc\/page\/channel\? '.data.modules |= map(select(.type != "TIP") | if .type == "BANNER" then .module_data.items |= map(select(.url | startswith("https://www.bilibili.com/blackboard/era/") | not)) else . end)'
 http-response-jq (?i)^https:\/\/api\.bilibili\.com\/pgc\/view\/v2\/app\/season\? 'del(.data.payment)'
-http-response-jq (?i)^https:\/\/api\.live\.bilibili\.com\/xlive\/(?:app-interface\/v2\/index\/feed|app-room\/v1\/index\/getInfoBy(?:Room|User))\? '.data |= (del(.play_together_info, .play_together_info_v2, .activity_banner_info) | if .function_card then .function_card[] = null end | if .new_tab_info.outer_list then .new_tab_info.outer_list |= map(select(.biz_id != 33)) end | if .card_list then .card_list |= map(select(.card_type | IN("banner_v2", "activity_card_v1") | not)) end | reduce ([["show_reserve_status"], false], [["reserve_info", "show_reserve_status"], false], [["shopping_info", "is_show"], 0]) as [$path, $value] (.; if getpath($path) then setpath($path; $value) end))'
-http-response-jq (?i)^https:\/\/api\.live\.bilibili\.com\/xlive\/(?:app-interface\/v2\/index\/feed|app-room\/v1\/index\/getInfoBy(?:Room|User))\? '.data |= (del(.play_together_info, .play_together_info_v2, .activity_banner_info) | if .function_card then .function_card[] = null end | if .new_tab_info.outer_list then .new_tab_info.outer_list |= map(select(.biz_id != 33)) end | if .card_list then .card_list |= map(select(.card_type | IN("banner_v2", "activity_card_v1") | not)) end | reduce ([["show_reserve_status"], false], [["reserve_info", "show_reserve_status"], false], [["shopping_info", "is_show"], 0]) as [$path, $value] (.; if getpath($path) then setpath($path; $value) end))'
+http-response-jq (?i)^https:\/\/api\.live\.bilibili\.com\/xlive\/(?:app-interface\/v2\/index\/feed|app-room\/v1\/index\/getInfoBy(?:Room|User))\? '.data |= (del(.play_together_info, .play_together_info_v2, .activity_banner_info) | if .big_card_info then .big_card_info = null end | if .function_card then .function_card[] = null end | if .new_tab_info.outer_list then .new_tab_info.outer_list |= map(select(.biz_id != 33)) end | if .new_tab_info.candidate_list and .new_tab_info.v2_outer_list then .new_tab_info.candidate_list |= map(select(.biz_id | IN(33, 36, 162, 186) | not)) | .new_tab_info.v2_outer_list |= map(if .indices then .indices |= map(select(IN(33, 36, 162, 186) | not)) else . end) end | if .card_list then .card_list |= map(select(.card_type | IN("banner_v2", "activity_card_v1") | not)) end | reduce ([["show_reserve_status"], false], [["reserve_info", "show_reserve_status"], false], [["shopping_info", "is_show"], 0]) as [$path, $value] (.; if getpath($path) then setpath($path; $value) end))'
 http-response-jq ^https:\/\/api\.bilibili\.com\/x\/pd-proxy\/tracker\? '.data[][]? = "stun.chat.bilibili.com:3478"'
 http-response-jq ^https:\/\/api\.live\.bilibili\.com\/xlive\/open-interface\/v2\/tracker\/conf\? '.data.domains = ["wss://tracker.chat.bilibili.com"]'
 http-response-jq (?i)^https:\/\/app\.bilibili\.com\/x\/resource\/show\/skin\? 'delpaths([["data","common_equip"]])'
@@ -77,9 +76,9 @@ http-response-jq (?i)^https:\/\/manga\.bilibili\.com\/twirp\/comic\.v1\.(?:Comic
 [Script]
 {{{sponsorBlock}}}bilibili_airborne = type=http-request, pattern=^https:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.(?:app\.view(unite)?\.v1\.View\/ViewProgress|community\.service\.dm\.v1\.DM\/DmSegMobile)$, script-path=https://rucu6.pages.dev/Scripts/bilibili/request.js, requires-body=true, binary-body-mode=true, argument=logLevel="{{{logLevel}}}"
 
-{{{optimizeRequest}}}bilibili_request = type=http-request, pattern=^https:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.(?:app\.viewunite\.v1\.View\/View|main\.community\.reply\.v1\.Reply\/MainList)$, script-path=https://rucu6.pages.dev/Scripts/bilibili/request.js, requires-body=true, binary-body-mode=true, argument=purifyComment="{{{purifyComment}}}"&logLevel="{{{logLevel}}}"
+{{{optimizeRequest}}}bilibili_request = type=http-request, pattern=^https:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.(?:app\.viewunite\.v1\.View\/View|main\.community\.reply\.v1\.Reply\/MainList)$, script-path=https://rucu6.pages.dev/Scripts/bilibili/request.js, requires-body=true, binary-body-mode=true, argument=purifyComment="{{{purifyComment}}}"&optimizeCdn="{{{optimizeCdn}}}"&cdnHost="{{{cdnHost}}}"&logLevel="{{{logLevel}}}"
 
-bilibili_protobuf = type=http-response, pattern=^https:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.(?:app\.(?:dynamic\.v2\.Dynamic\/DynAll|playerunite\.v1\.Player\/PlayViewUnite|playurl\.v1\.PlayURL\/PlayView|show\.v1\.Popular\/Index|view(unite)?\.v1\.View\/(?:AIRelateAsync|RelatesFeed|View|ViewProgress))|community\.service\.dm\.v1\.DM\/DmView|main\.community\.reply\.v1\.Reply\/MainList|pgc\.gateway\.player\.v2\.PlayURL\/PlayView|polymer\.app\.search\.v1\.Search\/SearchAll)$, script-path=https://rucu6.pages.dev/Scripts/bilibili/response.js, requires-body=true, binary-body-mode=true, argument=displayUpList="{{{displayUpList}}}"&purifyComment="{{{purifyComment}}}"&sponsorBlock="{{{sponsorBlock}}}"&logLevel="{{{logLevel}}}"
+bilibili_protobuf = type=http-response, pattern=^https:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.(?:app\.(?:dynamic\.v2\.Dynamic\/DynAll|playerunite\.v1\.Player\/PlayViewUnite|playurl\.v1\.PlayURL\/PlayView|show\.v1\.Popular\/Index|view(unite)?\.v1\.View\/(?:AIRelateAsync|RelatesFeed|View|ViewProgress))|community\.service\.dm\.v1\.DM\/DmView|main\.community\.reply\.v1\.Reply\/MainList|pgc\.gateway\.player\.v2\.PlayURL\/PlayView|polymer\.app\.search\.v1\.Search\/SearchAll)$, script-path=https://rucu6.pages.dev/Scripts/bilibili/response.js, requires-body=true, binary-body-mode=true, argument=displayUpList="{{{displayUpList}}}"&purifyComment="{{{purifyComment}}}"&sponsorBlock="{{{sponsorBlock}}}"&optimizeCdn="{{{optimizeCdn}}}"&cdnHost="{{{cdnHost}}}"&logLevel="{{{logLevel}}}"
 
 移除观影页广告 = type=http-response, pattern=(?i)^https:\/\/api\.bilibili\.com\/pgc\/page\/(?:bangumi|cinema\/tab), script-path=https://rucu6.pages.dev/Scripts/bilibili/json.js, requires-body=true
 
@@ -89,7 +88,7 @@ bilibili_protobuf = type=http-response, pattern=^https:\/\/(?:app\.bilibili\.com
 
 精简我的页面 = type=http-response, pattern=(?i)^https:\/\/app\.bilibili\.com\/x\/v2\/account\/mine, script-path=https://rucu6.pages.dev/Scripts/bilibili/json.js, requires-body=true
 
-移除首页推荐广告 = type=http-response, pattern=(?i)^https:\/\/app\.bilibili\.com\/x\/v2\/feed\/index, script-path=https://rucu6.pages.dev/Scripts/bilibili/json.js, requires-body=true
+移除首页推荐广告 = type=http-response, pattern=(?i)^https:\/\/app\.bilibili\.com\/x\/v2\/feed\/index, script-path=https://rucu6.pages.dev/Scripts/bilibili/json.js, requires-body=true, argument=optimizeCdn="{{{optimizeCdn}}}"&cdnHost="{{{cdnHost}}}"
 
 [MITM]
 hostname = %APPEND% *live.bilibili.com, *api.biligame.com, ap?.bilibili.com, grpc.biliapi.net, m.bilibili.com, manga.bilibili.com, www.bilibili.com
