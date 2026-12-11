@@ -2,7 +2,7 @@
 #!desc=移除网页广告。
 #!author=RuCu6[https://github.com/RuCu6]
 #!icon=https://rucu6.pages.dev/Icons/app/webpage.png
-#!date=2026-11-28 23:13
+#!date=2026-12-11 11:19
 #!loon_version=3.5.1(978)
 
 [URL Rewrite]
@@ -54,8 +54,6 @@ zmq_web_ads = type=http-response, pattern=(?i)^https?:\/\/[^\/]*zimuquan[^\/]*\/
 ehentai_web_ads = type=http-response, pattern=(?i)^https:\/\/e-hentai\.org\/g\/, script-path=https://rucu6.pages.dev/Scripts/webpage/ehentai.js, requires-body=true
 
 hanime_web_ads = type=http-response, pattern=(?i)^https:\/\/hanime1\.me\/(?!(favicon|css|js|cdn-cgi|load)), script-path=https://rucu6.pages.dev/Scripts/webpage/hanime.js, requires-body=true
-
-javdb_web_ads = type=http-response, pattern=(?i)^https:\/\/javdb\.com\/(?!over18\?), script-path=https://rucu6.pages.dev/Scripts/webpage/myblockads.js, requires-body=true
 
 missav_web_ads = type=http-response, pattern=(?i)^https:\/\/missav\.(?:ai|fans|ws)\/(?!favicon)(?!(build|fonts|img|js|api|cdn-cgi)\/)., script-path=https://rucu6.pages.dev/Scripts/webpage/missav.js, requires-body=true
 
