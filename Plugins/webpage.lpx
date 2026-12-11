@@ -2,7 +2,7 @@
 #!desc=移除网页广告。
 #!author=RuCu6[https://github.com/RuCu6]
 #!icon=https://rucu6.pages.dev/Icons/app/webpage.png
-#!date=2026-11-28 23:13
+#!date=2026-12-11 11:19
 #!loon_version=3.5.1(978)
 
 [Rule]
@@ -77,7 +77,7 @@ response if ${url} ~= /^https:\/\/e-hentai\.org\/g\//i then script("https://rucu
 response if ${url} ~= /^https:\/\/hanime1\.me\/(?!(favicon|css|js|cdn-cgi|load))/i then script("https://rucu6.pages.dev/Scripts/webpage/hanime.js") with tag="hanime_web_ads", requires_body=true, binary_body_mode=false
 
 # JavDB //javdb.com
-response if ${url} ~= /^https:\/\/javdb\.com\/(?!over18\?)/i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="javdb_web_ads", requires_body=true, binary_body_mode=false
+response if ${url} ~= /^https:\/\/javdb\.com\/(?!over18\?)/i && ${response.status} == 200 then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="javdb_web_ads", requires_body=true, binary_body_mode=false
 
 # MissAV //missav.ai, missav.fans, missav.ws
 response if ${url} ~= /^https:\/\/missav\.(?:ai|fans|ws)\/(?!favicon)(?!(build|fonts|img|js|api|cdn-cgi)\/)./i then script("https://rucu6.pages.dev/Scripts/webpage/missav.js") with tag="missav_web_ads", requires_body=true, binary_body_mode=false
