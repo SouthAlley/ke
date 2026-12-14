@@ -2,13 +2,14 @@
 #!desc=移除网页广告。
 #!author=RuCu6[https://github.com/RuCu6]
 #!icon=https://rucu6.pages.dev/Icons/app/webpage.png
-#!date=2026-12-13 11:04
+#!date=2026-12-13 23:42
 #!loon_version=3.5.1(978)
 
 [Rule]
 # 黑料网
 DOMAIN, 18hlw.com, PROXY
 DOMAIN, 8olbt.imsatcmn.cc, PROXY
+DOMAIN, heiliao.com, PROXY
 # 移花宫
 DOMAIN, yhg007.com, PROXY
 
@@ -58,8 +59,11 @@ response if ${url} ~= /^https:\/\/(?:yhg007\.com|[a-z]{8}\.111107\d\.xyz)\/hash\
 response if ${url} ~= /^https:\/\/(?:yhg007\.com|[a-z]{8}\.111107\d\.xyz)\/search-[^\/]+\.html/i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="yihuagong_search_ads", requires_body=true, binary_body_mode=false
 
 # ======= ooxx ======= #
+# 123AV //123av.com, www.123av.com, sadie-shop.site, *.sadie-shop.site
+response if ${url} ~= /^https:\/\/(?:(www\.)?123av\.com|([^\/]+\.)?sadie-shop\.site)\/(?!(favicon|css|js|img|images|api|cdn-cgi|robots\.txt|sitemap))/i && ${response.status} == 200 then script("https://rucu6.pages.dev/Scripts/webpage/123av.js") with tag="123av_web_ads", requires_body=true, binary_body_mode=false
+
 # 黑料网 //18hlw.com, 8olbt.imsatcmn.cc
-response if ${url} ~= /^https:\/\/(?:18hlw\.com|8olbt\.imsatcmn\.cc)\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="18hlw_web_ads", requires_body=true, binary_body_mode=false
+response if ${url} ~= /^https:\/\/(?:18hlw\.com|8olbt\.imsatcmn\.cc|heiliao\.com)\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="18hlw_web_ads", requires_body=true, binary_body_mode=false
 
 # 什么值得冲 //javranking.cc
 response if ${url} ~= /^https:\/\/javranking\.cc\/(?:zh-hans|en)\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="javrk_web_ads", requires_body=true, binary_body_mode=false
@@ -88,7 +92,5 @@ response if ${url} ~= /^https:\/\/cn\.pornhub\.com\/(?!api\/|front\/|get-allowed
 # wumaobi //wumaobi.com
 response if ${url} ~= /^https:\/\/(?:baihubi\.com|baihuse\.com|paipancon\.com|wumaob\.com|wumaobi\.com|wumaobi\.org)\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="wumaobi_web_ads", requires_body=true, binary_body_mode=false
 
-# 123AV //123av.com, www.123av.com, sadie-shop.site, *.sadie-shop.site
-response if ${url} ~= /^https:\/\/(?:(?:www\.)?123av\.com|(?:[^\/]+\.)?sadie-shop\.site)\/(?!(?:favicon|css|js|img|images|api|cdn-cgi|robots\.txt|sitemap))/i && ${response.status} == 200 then script("https://rucu6.pages.dev/Scripts/webpage/123av.js") with tag="123av_web_ads", requires_body=true, binary_body_mode=false
 [MITM]
-hostname=*.google.cn, asserts.avple.tv, kelee.one, rule.kelee.one, e-hentai.org, exhentai.org, *.pornhub.com, boxer.baidu.com, m.baidu.com, www.baidu.com, zhidao.baidu.com, m.douban.com, www.hgeme.com, www.xn--wcv59z.com, yhg007.com, *.111107?.xyz, 18hlw.com, 8olbt.imsatcmn.cc, javranking.cc, miniapp2.52ywy.com, *.zimuquan*.top, *.zimuquan*.uk, *.zimuquan*.com, hanime1.me, javdb.com, missav.ai, missav.fans, missav.ws, wumaobi.com, paipancon.com, baihuse.com, wumaob.com, wumaobi.org, baihubi.com, 123av.com, www.123av.com, sadie-shop.site, *.sadie-shop.site
+hostname=*.google.cn, asserts.avple.tv, kelee.one, rule.kelee.one, e-hentai.org, exhentai.org, *.pornhub.com, boxer.baidu.com, m.baidu.com, www.baidu.com, zhidao.baidu.com, m.douban.com, www.hgeme.com, www.xn--wcv59z.com, yhg007.com, *.111107?.xyz, 123av.com, www.123av.com, sadie-shop.site, *.sadie-shop.site, 18hlw.com, 8olbt.imsatcmn.cc, heiliao.com, javranking.cc, miniapp2.52ywy.com, *.zimuquan*.top, *.zimuquan*.uk, *.zimuquan*.com, hanime1.me, javdb.com, missav.ai, missav.fans, missav.ws, wumaobi.com, paipancon.com, baihuse.com, wumaob.com, wumaobi.org, baihubi.com
