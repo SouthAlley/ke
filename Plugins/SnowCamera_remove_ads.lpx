@@ -1,7 +1,7 @@
 #!name=B612咔叽去广告
 #!desc=移除开屏广告、弹窗及拍摄页面底部横幅广告。
 #!openUrl=https://apps.apple.com/app/id1125855154
-#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!author=可莉🅥[http://10.0.0.5:3100/isous/ProxyResource/src/branch/main/README.md]
 #!tag=去广告
 #!system=
 #!system_version=
@@ -11,6 +11,9 @@
 #!date=2026-10-02 13:57:49
 
 [Rule]
+# 开屏广告
 DOMAIN, api-ad.kajicam.com, REJECT
+# 底部广告
 DOMAIN, zjres-ad.kajicam.com, REJECT
+# 弹窗
 DOMAIN, popup-api.b612kaji.com, REJECT

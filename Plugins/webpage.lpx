@@ -2,10 +2,14 @@
 #!desc=移除网页广告。
 #!author=RuCu6[https://github.com/RuCu6]
 #!icon=https://rucu6.pages.dev/Icons/app/webpage.png
-#!date=2026-12-13 23:42
+#!date=2026-12-26 09:29
 #!loon_version=3.5.1(978)
 
 [Rule]
+# TwiXive
+URL-REGEX, "^https:\/\/api\.twixive\.net\/api\/partner-content\/", REJECT
+URL-REGEX, "^https:\/\/assets\.twixive\.net\/pc-runtime\/[^\/]+\/insight\/bnctag\.js", REJECT
+
 # 黑料网
 DOMAIN, 18hlw.com, PROXY
 DOMAIN, 8olbt.imsatcmn.cc, PROXY
@@ -14,11 +18,10 @@ DOMAIN, heiliao.com, PROXY
 DOMAIN, yhg007.com, PROXY
 
 [Rewrite]
-# Avple 跳转弹窗 //asserts.avple.tv
-request if ${url} ~= /^https:\/\/asserts\.avple\.tv\/file\/avple-images\/ad\.js/i then reject(404)
-
-# E-Hentai (https://e-hentai.org) //e-hentai.org, exhentai.org
-request if ${url} ~= /^https:\/\/exhentai\.org/i then redirect(307, "https://e-hentai.org")
+# 桌面端请使用 https://google.com/ncr
+# 谷歌服务重定向 //*.google.cn
+request if ${url} ~= /^https?:\/\/(www\.)?(?:g|google)\.cn/i then redirect(302, "https://www.google.com")
+request if ${url} ~= /^https?:\/\/translate\.google\.cn/i then redirect(302, "https://translate.google.com")
 
 # 解决 GitHub 速率限制返回429问题
 #request if ${url} ~= /^https:\/\/(?:avatars|gist|raw)\.githubusercontent\.com\//i then request.header.set("Accept-Language", "en-us")
@@ -29,6 +32,12 @@ request if ${url} ~= /https:\/\/(rule\.)?kelee\.one\//i then request.header.set(
 response if ${url} ~= /https:\/\/(rule\.)?kelee\.one\//i then response.header.add("content-disposition", "inline")
 response if ${url} ~= /https:\/\/(rule\.)?kelee\.one\//i then response.header.set("content-type", "text/plain; charset=utf-8")
 
+# Avple 跳转弹窗 //asserts.avple.tv
+request if ${url} ~= /^https:\/\/asserts\.avple\.tv\/file\/avple-images\/ad\.js/i then reject(404)
+
+# E-Hentai (https://e-hentai.org) //e-hentai.org, exhentai.org
+request if ${url} ~= /^https:\/\/exhentai\.org/i then redirect(307, "https://e-hentai.org")
+
 # PornHub (https://cn.pornhub.com/) //*.pornhub.com
 request if ${url} ~= /^(https:\/\/cn\.pornhub\.com\/view_video\.php\?viewkey=[^&]+)&.*$/i as urlMatch then redirect(302, "${urlMatch.1}")
 request if ${url} ~= /^https:\/\/cn\.pornhub\.com\/(?:interstitial|_xa\/ads)/i then reject_dict(200)
@@ -36,15 +45,14 @@ request if ${url} ~= /^https:\/\/cn\.pornhub\.com\/\?utm/i then reject(404)
 request if ${url} ~= /^https:\/\/www\.pornhub\.com\/\?utm/i then reject(404)
 request if ${url} ~= /^https:\/\/www\.pornhub\.com\//i then redirect(302, "https://cn.pornhub.com/")
 
-# 桌面端请使用 https://google.com/ncr
-# 谷歌服务重定向 //*.google.cn
-request if ${url} ~= /^https?:\/\/(www\.)?(?:g|google)\.cn/i then redirect(302, "https://www.google.com")
-request if ${url} ~= /^https?:\/\/translate\.google\.cn/i then redirect(302, "https://translate.google.com")
-
 [Script]
 # ======= ooxx ======= #
 # 123AV //123av.com, www.123av.com, sadie-shop.site, *.sadie-shop.site
 response if ${url} ~= /^https:\/\/(?:(www\.)?123av\.com|([^\/]+\.)?sadie-shop\.site)\/(?!(favicon|css|js|img|images|api|cdn-cgi|robots\.txt|sitemap))/i && ${response.status} == 200 then script("https://rucu6.pages.dev/Scripts/webpage/123av.js") with tag="123av_web_ads", requires_body=true, binary_body_mode=false
+
+# TwiXive //twixive.net, www.twixive.net, api.twixive.net, data.twixive.net, assets.twixive.net
+response if ${url} ~= /^https:\/\/(?:www\.)?twixive\.net\/(?!(api|assets|_next|cdn-cgi|favicon|robots\.txt|sitemap|manifest|sw\.js))/i && ${response.status} == 200 then script("https://rucu6.pages.dev/Scripts/webpage/twixive.js") with tag="twixive_web_ads", requires_body=true, binary_body_mode=false
+response if ${url} ~= /^https:\/\/data\.twixive\.net\/runtime\/ad-delivery-v4\.json/i && ${response.status} == 200 then script("https://rucu6.pages.dev/Scripts/webpage/twixive.js") with tag="twixive_ad_delivery", requires_body=true, binary_body_mode=false
 
 # ======= 普通网页 ======= #
 # 百度 //boxer.baidu.com, m.baidu.com, www.baidu.com, zhidao.baidu.com
@@ -55,32 +63,14 @@ response if ${url} ~= /^https:\/\/zhidao\.baidu\.com\/(?:question|index|\?fr|\?w
 # 豆瓣 //m.douban.com
 response if ${url} ~= /^https:\/\/m\.douban\.com\/(?:movie|tv)\/subject\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="douban_web_ads", requires_body=true, binary_body_mode=false
 
-# E-Hentai //e-hentai.org
-response if ${url} ~= /^https:\/\/e-hentai\.org\/g\//i then script("https://rucu6.pages.dev/Scripts/webpage/ehentai.js") with tag="ehentai_web_ads", requires_body=true, binary_body_mode=false
-
 # 观影 //www.hgeme.com, www.xn--wcv59z.com
 response if ${url} ~= /^https:\/\/www\.(?:hgeme|xn--wcv59z)\.com\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="guanying_web_ads", requires_body=true, binary_body_mode=false
-
-# Hanime1 //hanime1.me
-response if ${url} ~= /^https:\/\/hanime1\.me\/(?!(favicon|css|js|cdn-cgi|load))/i then script("https://rucu6.pages.dev/Scripts/webpage/hanime.js") with tag="hanime_web_ads", requires_body=true, binary_body_mode=false
 
 # 黑料网 //18hlw.com, 8olbt.imsatcmn.cc
 response if ${url} ~= /^https:\/\/(?:18hlw\.com|8olbt\.imsatcmn\.cc|heiliao\.com)\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="18hlw_web_ads", requires_body=true, binary_body_mode=false
 
-# JavDB //javdb.com
-response if ${url} ~= /^https:\/\/javdb\.com\/(?!over18\?)/i && ${response.status} == 200 then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="javdb_web_ads", requires_body=true, binary_body_mode=false
-
-# MissAV //missav.ai, missav.fans, missav.ws
-response if ${url} ~= /^https:\/\/missav\.(?:ai|fans|ws)\/(?!favicon)(?!(build|fonts|img|js|api|cdn-cgi)\/)./i then script("https://rucu6.pages.dev/Scripts/webpage/missav.js") with tag="missav_web_ads", requires_body=true, binary_body_mode=false
-
-# PornHub //*.pornhub.com
-response if ${url} ~= /^https:\/\/cn\.pornhub\.com\/(?!api\/|front\/|get-allowed-cookies\?|manifest\.|svvt\/|user\/|utils\/)/i then script("https://rucu6.pages.dev/Scripts/webpage/pornhub.js") with tag="pornhub_web_ads", requires_body=true, binary_body_mode=false
-
 # 什么值得冲 //javranking.cc
 response if ${url} ~= /^https:\/\/javranking\.cc\/(?:zh-hans|en)\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="javrk_web_ads", requires_body=true, binary_body_mode=false
-
-# wumaobi //wumaobi.com
-response if ${url} ~= /^https:\/\/(?:baihubi\.com|baihuse\.com|paipancon\.com|wumaob\.com|wumaobi\.com|wumaobi\.org)\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="wumaobi_web_ads", requires_body=true, binary_body_mode=false
 
 # 夜未央 //miniapp2.52ywy.com
 response if ${url} ~= /^https:\/\/miniapp2\.52ywy\.com\/(?:ywyminiappbot\/(?:getLatest|getLatestAll|getCategoryVideos|getSearch|series|movies|tv|av|getbloger)|player\/getPlayer)(\?|$)/i then script("https://rucu6.pages.dev/Scripts/webpage/52ywy.js") with tag="52ywy_web_ads", requires_body=true, binary_body_mode=false
@@ -92,5 +82,23 @@ response if ${url} ~= /^https:\/\/(?:yhg007\.com|[a-z]{8}\.111107\d\.xyz)\/searc
 # 字母圈 //*.zimuquan*.top, *.zimuquan*.uk, *.zimuquan*.com
 response if ${url} ~= /^https?:\/\/[^\/]*zimuquan[^\/]*\/index\.php\/vod\/play\//i then script("https://rucu6.pages.dev/Scripts/webpage/zimuquan.js") with tag="zmq_web_ads", requires_body=true, binary_body_mode=false
 
+# E-Hentai //e-hentai.org
+response if ${url} ~= /^https:\/\/e-hentai\.org\/g\//i then script("https://rucu6.pages.dev/Scripts/webpage/ehentai.js") with tag="ehentai_web_ads", requires_body=true, binary_body_mode=false
+
+# Hanime1 //hanime1.me
+response if ${url} ~= /^https:\/\/hanime1\.me\/(?!(favicon|css|js|cdn-cgi|load))/i then script("https://rucu6.pages.dev/Scripts/webpage/hanime.js") with tag="hanime_web_ads", requires_body=true, binary_body_mode=false
+
+# JavDB //javdb.com
+response if ${url} ~= /^https:\/\/javdb\.com\/(?!over18\?)/i && ${response.status} == 200 then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="javdb_web_ads", requires_body=true, binary_body_mode=false
+
+# MissAV //missav.ai, missav.fans, missav.ws
+response if ${url} ~= /^https:\/\/missav\.(?:ai|fans|ws)\/(?!favicon)(?!(build|fonts|img|js|api|cdn-cgi)\/)./i then script("https://rucu6.pages.dev/Scripts/webpage/missav.js") with tag="missav_web_ads", requires_body=true, binary_body_mode=false
+
+# PornHub //*.pornhub.com
+response if ${url} ~= /^https:\/\/cn\.pornhub\.com\/(?!api\/|front\/|get-allowed-cookies\?|manifest\.|svvt\/|user\/|utils\/)/i then script("https://rucu6.pages.dev/Scripts/webpage/pornhub.js") with tag="pornhub_web_ads", requires_body=true, binary_body_mode=false
+
+# wumaobi //wumaobi.com
+response if ${url} ~= /^https:\/\/(?:baihubi\.com|baihuse\.com|paipancon\.com|wumaob\.com|wumaobi\.com|wumaobi\.org)\//i then script("https://rucu6.pages.dev/Scripts/webpage/myblockads.js") with tag="wumaobi_web_ads", requires_body=true, binary_body_mode=false
+
 [MITM]
-hostname=123av.com, www.123av.com, sadie-shop.site, *.sadie-shop.site, boxer.baidu.com, m.baidu.com, www.baidu.com, zhidao.baidu.com, m.douban.com, e-hentai.org, www.hgeme.com, www.xn--wcv59z.com, hanime1.me, 18hlw.com, 8olbt.imsatcmn.cc, javdb.com, missav.ai, missav.fans, missav.ws, *.pornhub.com, javranking.cc, wumaobi.com, miniapp2.52ywy.com, yhg007.com, *.111107?.xyz, *.zimuquan*.top, *.zimuquan*.uk, *.zimuquan*.com, *.google.cn, asserts.avple.tv, kelee.one, rule.kelee.one, exhentai.org, heiliao.com, paipancon.com, baihuse.com, wumaob.com, wumaobi.org, baihubi.com
+hostname=123av.com, www.123av.com, sadie-shop.site, *.sadie-shop.site, twixive.net, www.twixive.net, api.twixive.net, data.twixive.net, assets.twixive.net, boxer.baidu.com, m.baidu.com, www.baidu.com, zhidao.baidu.com, m.douban.com, www.hgeme.com, www.xn--wcv59z.com, 18hlw.com, 8olbt.imsatcmn.cc, javranking.cc, miniapp2.52ywy.com, yhg007.com, *.111107?.xyz, *.zimuquan*.top, *.zimuquan*.uk, *.zimuquan*.com, e-hentai.org, hanime1.me, javdb.com, missav.ai, missav.fans, missav.ws, *.pornhub.com, wumaobi.com, *.google.cn, asserts.avple.tv, kelee.one, rule.kelee.one, exhentai.org, heiliao.com, paipancon.com, baihuse.com, wumaob.com, wumaobi.org, baihubi.com
