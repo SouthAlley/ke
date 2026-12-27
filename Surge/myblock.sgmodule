@@ -2,7 +2,7 @@
 #!desc=Walalala 自用去广告大合集。
 #!author=RuCu6[https://github.com/RuCu6]
 #!icon=https://rucu6.pages.dev/Icons/app/walalala.png
-#!date=2026-12-25 10:41
+#!date=2026-12-26 09:29
 #!loon_version=3.5.1(978)
 
 [Rule]
@@ -94,6 +94,14 @@ DOMAIN,open.e.kuaishou.cn,REJECT,extended-matching
 DOMAIN,open.e.kuaishou.com,REJECT,extended-matching
 DOMAIN,open.kuaishou.com,REJECT,extended-matching
 DOMAIN,pagead2.googlesyndication-cn.com,REJECT,extended-matching
+DOMAIN,s3a.pstatp.com,REJECT,extended-matching
+DOMAIN,sdk.e.qq.com,REJECT,extended-matching
+DOMAIN,skan.singular.net,REJECT,extended-matching
+DOMAIN,tangram.e.qq.com,REJECT,extended-matching
+DOMAIN,tnc3-alisc1.zijieapi.com,REJECT,extended-matching
+DOMAIN,tosv.boe.byted.org,REJECT,extended-matching
+DOMAIN,tosv.byted.org,REJECT,extended-matching
+DOMAIN,ws.tapjoyads.com,REJECT,extended-matching
 DOMAIN-SUFFIX,adintl.cn,REJECT,extended-matching
 DOMAIN-SUFFIX,ads.linkedin.com,REJECT,extended-matching
 DOMAIN-SUFFIX,ads.vungle.com,REJECT,extended-matching
@@ -126,14 +134,6 @@ DOMAIN-KEYWORD,pglstatp-toutiao,REJECT,extended-matching
 AND,((DOMAIN-KEYWORD,-misc-,extended-matching),(DOMAIN-SUFFIX,zijieapi.com,extended-matching)),REJECT
 AND,((DOMAIN-KEYWORD,adx-,extended-matching),(DOMAIN-SUFFIX,statisticslinks.com,extended-matching)),REJECT
 AND,((DOMAIN-KEYWORD,mssdk,extended-matching),(DOMAIN-SUFFIX,zijieapi.com,extended-matching)),REJECT
-DOMAIN,s3a.pstatp.com,REJECT,extended-matching
-DOMAIN,sdk.e.qq.com,REJECT,extended-matching
-DOMAIN,skan.singular.net,REJECT,extended-matching
-DOMAIN,tangram.e.qq.com,REJECT,extended-matching
-DOMAIN,tnc3-alisc1.zijieapi.com,REJECT,extended-matching
-DOMAIN,tosv.boe.byted.org,REJECT,extended-matching
-DOMAIN,tosv.byted.org,REJECT,extended-matching
-DOMAIN,ws.tapjoyads.com,REJECT,extended-matching
 AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch",extended-matching),(USER-AGENT,"Hema4iPhone*")),REJECT
 DOMAIN,hdns.ksyun.com,REJECT,extended-matching
 DOMAIN,scs.kakamobi.cn,REJECT,extended-matching
@@ -178,13 +178,6 @@ DOMAIN,adsmind.apdcdn.tc.qq.com,REJECT,extended-matching
 DOMAIN,adsmind.tc.qq.com,REJECT,extended-matching
 DOMAIN,adstats.tencentvideo.com,REJECT,extended-matching
 DOMAIN,huatuocode.huatuo.qq.com,REJECT,extended-matching
-DOMAIN-SUFFIX,e.qq.com,REJECT,extended-matching
-DOMAIN-SUFFIX,gdt.qq.com,REJECT,extended-matching
-DOMAIN-SUFFIX,gdtimg.com,REJECT,extended-matching
-DOMAIN-SUFFIX,l.qq.com,REJECT,extended-matching
-DOMAIN-SUFFIX,ugdtimg.com,REJECT,extended-matching
-DOMAIN-KEYWORD,trace.qq.com,REJECT,extended-matching
-DOMAIN-KEYWORD,trace.video.qq.com,REJECT,extended-matching
 DOMAIN,info6.video.qq.com,REJECT,extended-matching
 DOMAIN,ios.bugly.qq.com,REJECT,extended-matching
 DOMAIN,ios.video.mpush.qq.com,REJECT,extended-matching
@@ -203,6 +196,13 @@ DOMAIN,tmeadcomm.y.qq.com,REJECT,extended-matching
 DOMAIN,tpns.qq.com,REJECT,extended-matching
 DOMAIN,wa.gtimg.com,REJECT,extended-matching
 DOMAIN,wup.imtt.qq.com,REJECT,extended-matching
+DOMAIN-SUFFIX,e.qq.com,REJECT,extended-matching
+DOMAIN-SUFFIX,gdt.qq.com,REJECT,extended-matching
+DOMAIN-SUFFIX,gdtimg.com,REJECT,extended-matching
+DOMAIN-SUFFIX,l.qq.com,REJECT,extended-matching
+DOMAIN-SUFFIX,ugdtimg.com,REJECT,extended-matching
+DOMAIN-KEYWORD,trace.qq.com,REJECT,extended-matching
+DOMAIN-KEYWORD,trace.video.qq.com,REJECT,extended-matching
 IP-CIDR,47.110.187.87/32,REJECT,no-resolve
 DOMAIN,adserviceretry.kglink.cn,DIRECT
 DOMAIN,ad.tencentmusic.com,REJECT,extended-matching
@@ -236,7 +236,6 @@ DOMAIN,yandexmetrica.com,REJECT,extended-matching
 http-response-jq (?i)^http:\/\/ad\.5tao5ai\.com\/common\/getReceipt\? 'delpaths([["payload","adInfo"]])'
 http-response-jq (?i)^https:\/\/www\.washpayer\.com\/common\/getReceipt 'delpaths([["payload","adInfo"]])'
 http-response-jq (?i)^https:\/\/mme\.api\.moji\.com\/json\/entrance\/list$ 'del(.entrance_region_res_list[] | select(.region_name == "皇冠区域" or .region_name == "banner区")) | .entrance_region_res_list[].entrance_res_list |= if . then map(select(.entrance_name | . != "墨迹钱包" and . != "墨圈")) else . end'
-http-response-jq (?i)^https:\/\/gql(-fed)?\.reddit\.com 'jq-path=https://rucu6.pages.dev/JQLang/reddit.jq'
 http-response-jq (?i)^https:\/\/api\.xiachufang\.com\/v2\/homepage\/paged_waterfall_recommendations\.json '.multiplex_cells |= map(select(.recommendation_cell.label != "广告"))'
 http-response-jq (?i)^https:\/\/api\.m\.mi\.com\/v1\/order\/expressView 'delpaths([["data","bottom","ad_info"]])'
 http-response-jq (?i)^https:\/\/shop-api\.retail\.mi\.com\/mtop\/act\/mishopSearch\/(?:discovery|getBeforePageBanners) '.data = []'
@@ -250,6 +249,7 @@ http-response-jq (?i)^https:\/\/shop-api\.retail\.mi\.com\/mtop\/mf\/usercenter\
 http-response-jq (?i)^https:\/\/xiaomishop\.retail\.mi\.com\/mtop\/xiaomishop\/product\/info 'delpaths([["data","carouselAdInfo"]])'
 http-response-jq (?i)^https:\/\/xiaomishop\.retail\.mi\.com\/mtop\/xiaomishop\/product\/info 'delpaths([["data","product","floatWindow"]])'
 http-response-jq (?i)^https:\/\/conf-m-ssl\.xunlei\.com\/external\/[0-9-a-z]+\? 'delpaths([["values","me_config","common_service_list"]])'
+http-response-jq (?i)^https:\/\/gql(-fed)?\.reddit\.com 'jq-path=https://rucu6.pages.dev/JQLang/reddit.jq'
 
 [Map Local]
 (?i)^https:\/\/list-app-m\.i4\.cn\/(?:adclickcb|getHotSearchList|getopfstadinfo)\.xhtml data-type=text data="" status-code=404
@@ -355,10 +355,6 @@ http-response-jq (?i)^https:\/\/conf-m-ssl\.xunlei\.com\/external\/[0-9-a-z]+\? 
 (?i)^https:\/\/wallet\.95516\.com(:10533)?\/s\/wl\/icon\/large\/1 data-type=text data="" status-code=404
 
 [Script]
-12306_splash = type=http-request, pattern=(?i)^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$, script-path=https://rucu6.pages.dev/Scripts/12306.js, requires-body=true
-
-12306_ads = type=http-request, pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$, script-path=https://rucu6.pages.dev/Scripts/header.js
-
 taobao_1 = type=http-response, pattern=(?i)^https:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.(?:cloudvideo\.video\.query|wireless\.home\.splash\.awesome\.get), script-path=https://rucu6.pages.dev/Scripts/myblockads.js, requires-body=true
 
 taobao_2 = type=http-response, pattern=(?i)^https:\/\/poplayer\.template\.alibaba\.com\/\w+\.json, script-path=https://rucu6.pages.dev/Scripts/myblockads.js, requires-body=true
@@ -389,6 +385,10 @@ cloud139_1 = type=http-response, pattern=(?i)^https:\/\/ad\.mcloud\.139\.com\/ad
 
 cloud139_2 = type=http-response, pattern=(?i)^https:\/\/jzts\.cmpassport\.com\/personalized\/getPushContent, script-path=https://rucu6.pages.dev/Scripts/cloud139.js, requires-body=true
 
+12306_splash = type=http-request, pattern=(?i)^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$, script-path=https://rucu6.pages.dev/Scripts/12306.js, requires-body=true
+
+12306_ads = type=http-request, pattern=(?i)^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$, script-path=https://rucu6.pages.dev/Scripts/header.js
+
 [MITM]
-hostname = %APPEND% ad.12306.cn, mobile.12306.cn, acs.m.taobao.com, heic.alicdn.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, *api.alipan.com, member.alipan.com, *.bolinkpay.com, 2023.redircdn.com, www.washpayer.com, api.coolapk.com, adserviceretry.kglink.cn, gateway.kugou.com, weixin110.qq.com, security.wechat.com, api.m.mi.com, shop-api.retail.mi.com, api-gateway-pan.xunlei.com, mobilepaas.abchina.com.cn, client.app.coc.10086.cn, clientaccess.10086.cn, ad.mcloud.139.com, jzts.cmpassport.com, list-app-m.i4.cn, gw.alicdn.com, pan.baidu.com, oneapph5.dongfeng-nissan.com.cn, api.douban.com, img3.doubanio.com, qnmob3.doubanio.com, image.mybank.icbc.com.cn, hfapp-service.qweather.net, acs-m.freshippo.com, gab.122.gov.cn, p0.pipi.cn, mme.api.moji.com, sns.api.moji.com, flowplus.meituan.net, img.meituan.net, s3plus.meituan.net, home.mi.com, gql.reddit.com, gql-fed.reddit.com, a.cpiccdn.com, osg-service.sgcc.com.cn, api.xiachufang.com, mp.weixin.qq.com, marketing-aibox.v.mitvos.com, xiaomishop.retail.mi.com, gateway.sccncdn.com, gateway.starcharge.com, api-shoulei-ssl.xunlei.com, conf-m-ssl.xunlei.com, login-service.mobile-bank.psbc.com, wallet.95516.com
+hostname = %APPEND% acs.m.taobao.com, heic.alicdn.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, *api.alipan.com, member.alipan.com, *.bolinkpay.com, 2023.redircdn.com, www.washpayer.com, api.coolapk.com, adserviceretry.kglink.cn, gateway.kugou.com, weixin110.qq.com, security.wechat.com, api.m.mi.com, shop-api.retail.mi.com, api-gateway-pan.xunlei.com, mobilepaas.abchina.com.cn, client.app.coc.10086.cn, clientaccess.10086.cn, ad.mcloud.139.com, jzts.cmpassport.com, ad.12306.cn, mobile.12306.cn, list-app-m.i4.cn, gw.alicdn.com, pan.baidu.com, oneapph5.dongfeng-nissan.com.cn, api.douban.com, img3.doubanio.com, qnmob3.doubanio.com, image.mybank.icbc.com.cn, hfapp-service.qweather.net, acs-m.freshippo.com, gab.122.gov.cn, p0.pipi.cn, mme.api.moji.com, sns.api.moji.com, flowplus.meituan.net, img.meituan.net, s3plus.meituan.net, home.mi.com, gql.reddit.com, gql-fed.reddit.com, a.cpiccdn.com, osg-service.sgcc.com.cn, api.xiachufang.com, mp.weixin.qq.com, marketing-aibox.v.mitvos.com, xiaomishop.retail.mi.com, gateway.sccncdn.com, gateway.starcharge.com, api-shoulei-ssl.xunlei.com, conf-m-ssl.xunlei.com, login-service.mobile-bank.psbc.com, wallet.95516.com
 
