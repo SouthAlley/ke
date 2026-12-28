@@ -2,7 +2,7 @@
 #!desc=Walalala 自用去广告大合集。
 #!author=RuCu6[https://github.com/RuCu6]
 #!icon=https://rucu6.pages.dev/Icons/app/walalala.png
-#!date=2026-12-26 09:29
+#!date=2026-12-28 09:24
 #!loon_version=3.5.1(978)
 
 [Rule]
@@ -205,6 +205,7 @@ DOMAIN-KEYWORD,trace.qq.com,REJECT,extended-matching
 DOMAIN-KEYWORD,trace.video.qq.com,REJECT,extended-matching
 IP-CIDR,47.110.187.87/32,REJECT,no-resolve
 DOMAIN,adserviceretry.kglink.cn,DIRECT
+DOMAIN,abt-kuwo.tencentmusic.com,REJECT,extended-matching
 DOMAIN,ad.tencentmusic.com,REJECT,extended-matching
 DOMAIN,ads.service.kugou.com,REJECT,extended-matching
 DOMAIN,adsfile.bssdlbig.kugou.com,REJECT,extended-matching
@@ -217,6 +218,7 @@ DOMAIN,mobilead.kuwo.cn,REJECT,extended-matching
 DOMAIN,mobilelog.kugou.com,REJECT,extended-matching
 DOMAIN,rich.kuwo.cn,REJECT,extended-matching
 DOMAIN,splashimgbssdl.yun.kugou.com,REJECT,extended-matching
+DOMAIN,wapi.kuwo.cn,REJECT,extended-matching
 AND,((URL-REGEX,"^http:\/\/.+\/amdc\/mobileDispatch",extended-matching),(USER-AGENT,"TmallGenie*")),REJECT
 DOMAIN-SUFFIX,ads.umeng.com,REJECT,extended-matching
 DOMAIN-SUFFIX,aishuttler.com,REJECT,extended-matching
