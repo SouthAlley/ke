@@ -2,11 +2,11 @@
 #!desc=没有广告的哔哩哔哩更值得干杯。
 #!author=RuCu6[https://github.com/RuCu6], kokoryh[https://github.com/kokoryh], 可莉🅥[https://gitlab.com/lodepuly/vpn_tool]
 #!icon=https://rucu6.pages.dev/Icons/app/bilibili.png
-#!date=2026-12-26 02:20
+#!date=2027-01-02 11:00
 #!loon_version=3.5.1(978)
 
 [Argument]
-bsb=switch, true, false, tag=过滤「视频内」插播广告, desc=true:开启 false:关闭
+bsb=switch, true, false, tag=过滤「视频内」插播广告, desc=需开启脚本通知，安装快捷指令并启用自动化: https://www.icloud.com/shortcuts/cc2ae6567d7c4f5b8ee86c4af1209a08
 optimizeCdn=switch, true, false, tag=开启「CDN」优化（BETA）, desc=true:开启 false:关闭
 optimizeRequest=switch, true, false, tag=开启「评论区」加载优化, desc=true:开启 false:关闭
 purifyComment=switch, true, false, tag=过滤「评论区」置顶广告, desc=true:开启 false:关闭
@@ -49,7 +49,6 @@ response if ${url} ~= /^https:\/\/manga\.bilibili\.com\/twirp\/comic\.v1\.(?:Com
 response if ${url} ~= /^https:\/\/manga\.bilibili\.com\/twirp\/comic\.v1\.Comic\/(?:Flash|ListFlash|GetActivityTab|GetBubbles)/i then response.body.mock("text", `{"code":0,"msg":"","data":null}`)
 
 # 播放页开通会员的横幅
-response if ${url} ~= /^https:\/\/api\.bilibili\.com\/(?:pgc\/page\/channel|ogv\/page\/v2\/(?:bangumi|cinema))\?/ then response.json.jq(`.data.modules |= map(select(.type | IN("TIP", "TIP_V2") | not) | if .type == "BANNER" then .module_data.items |= map(select(.url | startswith("https://www.bilibili.com/blackboard/era/") | not)) else . end)`)
 response if ${url} ~= /^https:\/\/api\.bilibili\.com\/pgc\/activity\/deliver\/material\/receive\?/i then response.body.mock("text", `{"code":0,"data":{"closeType":"close_win","container":[],"showTime":""},"message":"success"}`, 200)
 response if ${url} ~= /^https:\/\/api\.bilibili\.com\/pgc\/view\/v2\/app\/season\?/i then response.json.jq(`del(.data.payment)`)
 
@@ -112,12 +111,14 @@ response if ${url} ~= /^https:\/\/api\.live\.bilibili\.com\/xlive\/open-interfac
 response if ${url} ~= /^https:\/\/api\.live\.bilibili\.com\/xlive\/(?:app-interface\/v2\/index\/feed|app-room\/v1\/index\/getInfoBy(?:Room|User))\?/i then response.json.jq(`.data |= (del(.play_together_info, .play_together_info_v2, .activity_banner_info) | if .big_card_info then .big_card_info = null end | if .function_card then .function_card[] = null end | if .new_tab_info.outer_list then .new_tab_info.outer_list |= map(select(.biz_id != 33)) end | if .new_tab_info.candidate_list and .new_tab_info.v2_outer_list then .new_tab_info.candidate_list |= map(select(.biz_id | IN(33, 36, 162, 186) | not)) | .new_tab_info.v2_outer_list |= map(if .indices then .indices |= map(select(IN(33, 36, 162, 186) | not)) else . end) end | if .card_list then .card_list |= map(select(.card_type | IN("banner_v2", "activity_card_v1") | not)) end | reduce ([["show_reserve_status"], false], [["reserve_info", "show_reserve_status"], false], [["shopping_info", "is_show"], 0]) as [$path, $value] (.; if getpath($path) then setpath($path; $value) end))`)
 
 [Script]
-request if ${url} ~= /^https:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.(?:app\.view(unite)?\.v1\.View\/ViewProgress|community\.service\.dm\.v1\.DM\/DmSegMobile)$/ then script("https://rucu6.pages.dev/Scripts/bilibili/request.js", {${bsbHost}, ${bsbPolicy}, ${logLevel}}) with enable=${bsb}, tag="bilibili_airborne", requires_body=true, binary_body_mode=true
+request if ${url} ~= /^https:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.community\.service\.dm\.v1\.DM\/DmSegMobile$/ then script("https://rucu6.pages.dev/Scripts/bilibili/request.js", {${bsbHost}, ${bsbPolicy}, ${logLevel}}) with enable=${bsb}, tag="bilibili_airborne", requires_body=true, binary_body_mode=true
+request if ${url} ~= /^https:\/\/app\.bilibili\.com\/bsb\/seek\/[^.]+\/\d+\.jpg/ then script("https://rucu6.pages.dev/Scripts/bilibili/bsb.js") with enable=${bsb}, tag="bilibili_airborne_notify", binary_body_mode=true
 request if ${url} ~= /^https:\/\/grpc\.biliapi\.net\/bilibili\.(?:app\.viewunite\.v1\.View\/View|main\.community\.reply\.v1\.Reply\/MainList)$/ then script("https://rucu6.pages.dev/Scripts/bilibili/request.js", {${optimizeCdn}, ${purifyComment}, ${cdnHost}, ${logLevel}}) with enable=${optimizeRequest}, tag="bilibili_request", requires_body=true, binary_body_mode=true
 response if ${url} ~= /^https:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.(?:app\.(?:dynamic\.v2\.Dynamic\/DynAll|playerunite\.v1\.Player\/PlayViewUnite|playurl\.v1\.PlayURL\/PlayView|show\.v1\.Popular\/Index|view(unite)?\.v1\.View\/(?:AIRelateAsync|RelatesFeed|View|ViewProgress))|community\.service\.dm\.v1\.DM\/DmView|main\.community\.reply\.v1\.Reply\/MainList|pgc\.gateway\.player\.v2\.PlayURL\/PlayView|polymer\.app\.search\.v1\.Search\/SearchAll)$/ then script("https://rucu6.pages.dev/Scripts/bilibili/response.js", {${bsb}, ${optimizeCdn}, ${purifyComment}, ${cdnHost}, ${displayUpList}, ${logLevel}}) with tag="bilibili_protobuf", requires_body=true, binary_body_mode=true
 response if ${url} ~= /^https:\/\/(?:app\.bilibili\.com|grpc\.biliapi\.net)\/bilibili\.app\.(?:dynamic\.v2\.Dynamic\/Dyn(?:AllPersonal|Video(?:Personal)?)|interface\.v1\.History\/CursorV2)$/ then script("https://rucu6.pages.dev/Scripts/bilibili/response.js", {${cdnHost}, ${logLevel}}) with enable=${optimizeCdn}, tag="bilibili_cdn", requires_body=true, binary_body_mode=true
 
 # 以上为 Proto 处理, 以下为 JSON 处理
+response if ${url} ~= /^https:\/\/api\.bilibili\.com\/(?:pgc\/page\/channel(?:\/module)?|ogv\/page\/v2\/(?:bangumi|cinema))\?/i then script("https://rucu6.pages.dev/Scripts/bilibili/json.js", {${optimizeCdn}, ${cdnHost}}) with tag="移除观影页横幅与CDN优化", requires_body=true
 response if ${url} ~= /^https:\/\/api\.bilibili\.com\/pgc\/page\/(?:bangumi|cinema\/tab)/i then script("https://rucu6.pages.dev/Scripts/bilibili/json.js") with tag="移除观影页广告", requires_body=true
 response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/resource\/show\/tab\/v2\?/i then script("https://rucu6.pages.dev/Scripts/bilibili/json.js") with tag="精简首页顶部标签", requires_body=true
 response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/account\/mine/i then script("https://rucu6.pages.dev/Scripts/bilibili/json.js") with tag="精简我的页面", requires_body=true
